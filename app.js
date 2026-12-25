@@ -43,7 +43,11 @@ $('watch').addEventListener('click', () => { slot.scrollIntoView({ block: 'cente
 for (const b of all('.copy')) b.addEventListener('click', async () => {
   const text = b.previousElementSibling;
   try { await navigator.clipboard.writeText(text.textContent); b.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren(text); b.textContent = 'Select ho gaya'; }
+  catch {
+    // In-app browsers often refuse the clipboard API: select the text and use the older copy command
+    getSelection().selectAllChildren(text);
+    b.textContent = document.execCommand('copy') ? 'Copied' : 'Select ho gaya';
+  }
   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
 });
 paint();
